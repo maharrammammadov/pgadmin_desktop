@@ -5,10 +5,22 @@ PostgreSQL üçün yüngül və sürətli Windows proqramı.
 ## Quraşdırmaq
 
 1. [QuickPG-Setup.exe](QuickPG-Setup.exe) faylını yükləyin ("Download raw file").
-2. Faylı açın və "Quraşdır" basın. Administrator icazəsi lazım deyil.
+2. Faylı açın, setup-ın dilini seçin və "Quraşdır" basın. Administrator icazəsi lazım deyil.
 3. Windows "Windows protected your PC" yazsa, "More info", sonra "Run anyway" basın. Bu yazı setup-ın rəqəmsal imzası olmadığı üçün çıxır.
 
 Tələb: 64 bitlik Windows 10 və ya 11. Yeni versiyanı köhnənin üstünə qurmaq olar, bağlantılarınız və tarixçəniz qalır.
+
+## Dili seçmək
+
+Proqram ilk dəfə **ingilis dilində** açılır. Yuxarıda sağda **Language** düyməsini basıb dili seçin, sonra proqramı bağlayıb yenidən açın.
+
+![Dil menyusu](screenshots/12-dil-menyusu.png)
+
+| English | Русский |
+|---|---|
+| ![English](screenshots/01-esas-pencere-en.png) | ![Русский](screenshots/01-esas-pencere-ru.png) |
+
+Aşağıdakı şəkillər Azərbaycan dilindədir.
 
 ## Əsas pəncərə
 
@@ -17,6 +29,7 @@ Tələb: 64 bitlik Windows 10 və ya 11. Yeni versiyanı köhnənin üstünə qu
 - **Solda** serverlər, bazalar, cədvəllər, view-lar və funksiyalar. Cədvələ iki klik onun məlumatını açır, sağ klik başqa əmrləri göstərir.
 - **Yuxarıda sağda** SQL yazdığınız redaktor. Hər sorğu ayrıca tabdadır, tabı × ilə bağlayırsınız.
 - **Aşağıda** nəticə. Sütun başlığına klik sıralayır, "Filtr" sahəsi sətirləri süzür.
+- **Ən altda sağda** proqramın sahibi: Maharram Mammadov. Kliklədikdə [LinkedIn səhifəsi](https://www.linkedin.com/in/maharram-mammadov-0ab69363/) açılır.
 
 | Düymə | Nə edir |
 |---|---|
@@ -32,6 +45,7 @@ Tələb: 64 bitlik Windows 10 və ya 11. Yeni versiyanı köhnənin üstünə qu
 | **Dayandır** (Shift+F5) | İşləyən sorğunu dayandırır |
 | **Hamısını yüklə** | Böyük nəticənin qalan sətirlərini də gətirir |
 | **Tema** | Rənglər və redaktorun şrifti |
+| **Dil** | İngilis, Azərbaycan və ya rus dili |
 
 ## Serverə qoşulmaq
 
