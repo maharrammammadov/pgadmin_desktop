@@ -1,121 +1,121 @@
-# QuickPG
+# pgAdmin
 
-PostgreSQL üçün yüngül və sürətli Windows proqramı.
+A light and fast PostgreSQL client for Windows, by Maharram Mammadov.
 
-## Quraşdırmaq
+> This is an independent program. It is not the official pgAdmin 4 and is not connected with the pgAdmin project (pgadmin.org).
 
-1. [QuickPG-Setup.exe](QuickPG-Setup.exe) faylını yükləyin ("Download raw file").
-2. Faylı açın, setup-ın dilini seçin və "Quraşdır" basın. Administrator icazəsi lazım deyil.
-3. Windows "Windows protected your PC" yazsa, "More info", sonra "Run anyway" basın. Bu yazı setup-ın rəqəmsal imzası olmadığı üçün çıxır.
+## Install
 
-Tələb: 64 bitlik Windows 10 və ya 11. Yeni versiyanı köhnənin üstünə qurmaq olar, bağlantılarınız və tarixçəniz qalır.
+1. Download [pgAdmin-Setup.exe](pgAdmin-Setup.exe) ("Download raw file").
+2. Open it, choose the language of the setup and press "Install". Administrator rights are not needed.
+3. If Windows says "Windows protected your PC", press "More info" and then "Run anyway". This appears because the setup has no digital signature.
 
-## Dili seçmək
+You need 64-bit Windows 10 or 11. A new version can be installed over an old one, your connections and history stay. Up to version 0.3.0 the program was called QuickPG.
 
-Proqram ilk dəfə **ingilis dilində** açılır. Yuxarıda sağda **Language** düyməsini basıb dili seçin, sonra proqramı bağlayıb yenidən açın.
+## Choose the language
 
-![Dil menyusu](screenshots/12-dil-menyusu.png)
+The program starts in **English**. Press **Language** at the top right, choose English, Azerbaijani or Russian, then close the program and open it again.
 
-| English | Русский |
+![Language menu](screenshots/12-language-menu.png)
+
+| Azərbaycan dili | Русский |
 |---|---|
-| ![English](screenshots/01-esas-pencere-en.png) | ![Русский](screenshots/01-esas-pencere-ru.png) |
+| ![Azerbaijani](screenshots/01-main-window-az.png) | ![Russian](screenshots/01-main-window-ru.png) |
 
-Aşağıdakı şəkillər Azərbaycan dilindədir.
+## Main window
 
-## Əsas pəncərə
+![Main window](screenshots/01-main-window.png)
 
-![Əsas pəncərə](screenshots/01-esas-pencere.png)
+- **On the left** are the servers, databases, tables, views and functions. Double-click a table to see its data, right-click for more commands.
+- **At the top right** is the editor where you write SQL. Every query has its own tab, close it with ×.
+- **Below it** is the result. Click a column header to sort, type in "Filter" to keep only matching rows.
+- **At the bottom right** is the owner of the program, Maharram Mammadov. A click opens the [LinkedIn page](https://www.linkedin.com/in/maharram-mammadov-0ab69363/).
 
-- **Solda** serverlər, bazalar, cədvəllər, view-lar və funksiyalar. Cədvələ iki klik onun məlumatını açır, sağ klik başqa əmrləri göstərir.
-- **Yuxarıda sağda** SQL yazdığınız redaktor. Hər sorğu ayrıca tabdadır, tabı × ilə bağlayırsınız.
-- **Aşağıda** nəticə. Sütun başlığına klik sıralayır, "Filtr" sahəsi sətirləri süzür.
-- **Ən altda sağda** proqramın sahibi: Maharram Mammadov. Kliklədikdə [LinkedIn səhifəsi](https://www.linkedin.com/in/maharram-mammadov-0ab69363/) açılır.
-
-| Düymə | Nə edir |
+| Button | What it does |
 |---|---|
-| **Yeni bağlantı** | Yeni server əlavə edir |
-| **Yeni sorğu** (Ctrl+T) | Boş SQL tabı açır |
-| **Aç / Yadda saxla** (Ctrl+O / Ctrl+S) | SQL faylını açır, saxlayır |
-| **Tarixçə** (Ctrl+H) | Əvvəl işlətdiyiniz sorğular |
-| **Aktivlik** | Serverdə indi işləyən sorğular, kimin kimi gözlədiyi |
-| **Axtar** (Ctrl+Shift+F) | Cədvəl, sütun, funksiya və s. axtarır |
-| **AI** (Ctrl+I) | AI köməkçi |
-| **İcra et** (F5) | Sorğunu işə salır |
-| **Plan** (F7) | Sorğunun hansı addımda vaxt itirdiyini göstərir |
-| **Dayandır** (Shift+F5) | İşləyən sorğunu dayandırır |
-| **Hamısını yüklə** | Böyük nəticənin qalan sətirlərini də gətirir |
-| **Tema** | Rənglər və redaktorun şrifti |
-| **Dil** | İngilis, Azərbaycan və ya rus dili |
+| **New connection** | Adds a server |
+| **New query** (Ctrl+T) | Opens an empty SQL tab |
+| **Open / Save** (Ctrl+O / Ctrl+S) | Opens or saves an SQL file |
+| **History** (Ctrl+H) | The queries you ran before |
+| **Activity** | The queries running on the server now, and who waits for whom |
+| **Search** (Ctrl+Shift+F) | Finds tables, columns, functions and other objects |
+| **AI** (Ctrl+I) | The AI helper |
+| **Run** (F5) | Runs the query |
+| **Plan** (F7) | Shows which step of the query takes the time |
+| **Stop** (Shift+F5) | Stops the running query |
+| **Load all** | Loads the remaining rows of a large result |
+| **Theme** | Colours and the font size of the editor |
+| **Language** | English, Azerbaijani or Russian |
 
-## Serverə qoşulmaq
+## Connect to a server
 
-![Yeni bağlantı](screenshots/03-yeni-baglanti.png)
+![New connection](screenshots/03-new-connection.png)
 
-Serverin ünvanını, bazanı, istifadəçini və parolu yazın. Parol yalnız bu kompüterdə, şifrələnmiş saxlanır. Real iş serveri üçün "Real (production) server" qutusunu işarələyin.
+Enter the address of the server, the database, the user and the password. A saved password stays on this computer only, encrypted. For a server with real work on it, tick "Production server".
 
-## Məlumatı dəyişmək
+## Change data
 
-![Redaktə](screenshots/04-redakte.png)
+![Editing](screenshots/04-edit-data.png)
 
-Dəyişmək üçün xanaya iki klik edin. **Sətir** yeni sətir əlavə edir, **Sil** seçilmişləri silir. Dəyişikliklər "Bazaya yaz…" basana qədər bazaya düşmür, yazmazdan əvvəl isə proqram gedəcək SQL-i göstərir. **Export** nəticəni CSV və ya Excel faylına yazır.
+Double-click a cell to change it. The buttons above the result add a row, delete the selected rows, write the changes and undo them. Nothing reaches the database until you press "Write…", and before that the program shows the SQL it will run. **Export** saves the result as a CSV or Excel file.
 
-## Sorğu niyə yavaşdır?
+## Why is my query slow?
 
 ![Plan](screenshots/05-plan.png)
 
-"Plan" sorğunu addımlara bölür. Vaxtın çox getdiyi addımlar rənglə seçilir: sarı, narıncı, qırmızı. Diqqət: plan üçün sorğu həqiqətən icra olunur.
+"Plan" splits the query into steps. The steps that take the most time are coloured yellow, orange or red. Note: a `SELECT` is really run to measure it.
 
-## Xəta olanda
+## When there is an error
 
-![Xəta](screenshots/06-xeta.png)
+![Error](screenshots/06-error.png)
 
-Xəta "Mesajlar" tabında görünür. "AI-dən soruş…" sorğunu və xətanı AI köməkçi üçün hazırlayır.
+The error is shown in the "Messages" tab. "Ask AI…" prepares the query and the error for the AI helper.
 
-## AI köməkçi
+## AI helper
 
-![AI köməkçi](screenshots/07-ai-komekci.png)
+![AI helper](screenshots/07-ai-helper.png)
 
-Sualınızı adi sözlərlə yazın, proqram cədvəl və sütun adlarını özü əlavə edir.
+Write your question in plain words, the program adds the names of the tables and columns.
 
-- **Browser ilə:** "Kopyala və browserdə aç" basın, saytda Ctrl+V edin, cavabı kopyalayıb "Buferdən SQL götür" basın.
-- **Claude API ilə:** öz açarınızla birbaşa göndərin (istifadəsi ödənişlidir).
+- **With the browser:** press "Copy and open the browser", press Ctrl+V on the site, copy the answer and press "Take SQL from clipboard".
+- **With the Claude API:** send it directly with your own key (its use is paid).
 
-Yalnız pəncərədə gördüyünüz mətn göndərilir. AI-nin yazdığı SQL özü işə düşmür, onu əvvəlcə siz oxuyursunuz.
+Only the text you see in the window is sent. SQL written by the AI never runs by itself, you read it first.
 
-## Obyekt axtarışı və tarixçə
+## Search and history
 
-![Obyekt axtarışı](screenshots/08-obyekt-axtarisi.png)
+![Search](screenshots/08-search.png)
 
-Adın bir hissəsini yazmaq kifayətdir. "SQL kodu" seçilənin kodunu, "Məlumata bax" cədvəlin sətirlərini açır.
+A part of the name is enough. "SQL code" opens the code of the selected object, "View data" opens the rows of a table.
 
-![Tarixçə](screenshots/09-tarixce.png)
+![History](screenshots/09-history.png)
 
-İşlətdiyiniz sorğular burada qalır, "Yeni tabda aç" onu geri qaytarır.
+The queries you ran stay here, "Open in a new tab" brings one back.
 
-## Real serverdə qoruma
+## Protection on production servers
 
-![Real server](screenshots/10-real-server.png)
+![Production server](screenshots/10-production-server.png)
 
-Real server kimi işarələnmiş bağlantı qırmızı görünür. Bazanı dəyişən hər əmrdən əvvəl proqram soruşur, `WHERE` yazılmamış `UPDATE` və `DELETE` haqqında isə hər serverdə xəbərdarlıq edir:
+A connection marked as production is shown in red, and the program asks before every statement that changes the database. An `UPDATE` or `DELETE` without `WHERE` gives a warning on every server:
 
-![Təhlükəsizlik sualı](screenshots/11-tehlukesizlik-suali.png)
+![Safety question](screenshots/11-safety-question.png)
 
-## Temalar
+## Themes
 
-![Tema menyusu](screenshots/02-tema-menyusu.png)
+![Theme menu](screenshots/02-theme-menu.png)
 
-"Avtomatik" Windows-un açıq və ya tünd rejiminə uyğunlaşır.
+"Automatic" follows the light or dark mode of Windows.
 
 | | |
 |---|---|
-| **İşıqlı** ![İşıqlı](screenshots/tema-1-aciq.png) | **Kağız** ![Kağız](screenshots/tema-2-kagiz.png) |
-| **Nanə** ![Nanə](screenshots/tema-3-nane.png) | **Gecə** ![Gecə](screenshots/tema-4-gece.png) |
-| **Okean** ![Okean](screenshots/tema-5-okean.png) | **Meşə** ![Meşə](screenshots/tema-6-mese.png) |
+| **Light** ![Light](screenshots/theme-1-light.png) | **Paper** ![Paper](screenshots/theme-2-paper.png) |
+| **Mint** ![Mint](screenshots/theme-3-mint.png) | **Night** ![Night](screenshots/theme-4-night.png) |
+| **Ocean** ![Ocean](screenshots/theme-5-ocean.png) | **Forest** ![Forest](screenshots/theme-6-forest.png) |
 
-## CSV import, backup və bərpa
+## CSV import, backup and restore
 
-Cədvələ sağ klik edib CSV faylından import, bazaya sağ klik edib backup və ya bərpa seçin.
+Right-click a table to import a CSV file. Right-click a database to make a backup or to restore one.
 
 ---
 
-Şəkillərdəki bütün məlumat uydurmadır. Proqram PostgreSQL-in öz kitabxanalarını (libpq, pg_dump, pg_restore, psql) işlədir, lisenziyaları quraşdırılan qovluğun `licenses` alt qovluğundadır. QuickPG pgAdmin layihəsinin məhsulu deyil.
+All data in the pictures is invented. The program uses the libraries and tools of PostgreSQL (libpq, pg_dump, pg_restore, psql); their licences are in the `licenses` folder of the installed program.
