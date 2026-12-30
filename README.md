@@ -51,13 +51,62 @@ The program starts in **English**. Press **Language** at the top right, choose E
 
 ![New connection](screenshots/03-new-connection.png)
 
-Enter the address of the server, the database, the user and the password. A saved password stays on this computer only, encrypted. For a server with real work on it, tick "Production server".
+Enter the address of the server, the database, the user and the password. A saved password stays on this computer only, encrypted. For a server with real work on it, tick "Production server". "Read only" makes the server refuse changes from this connection. It protects from mistakes, but a `SET` command can switch it off, so it does not replace the rights of the database user.
+
+## Connect through SSH
+
+![SSH tunnel](screenshots/13-ssh-tunnel.png)
+
+Use this when the database cannot be reached directly, only through an SSH server. Tick "Connect through an SSH tunnel" and fill in the right side. On the left, write the server and the port as the SSH server sees them: if the database runs on the SSH server itself, write `localhost`.
+
+| Log in with | What to do |
+|---|---|
+| **A key file** | Choose your private key in the OpenSSH format. A PuTTY key (.ppk) has to be converted first, PuTTYgen does it with "Export OpenSSH key". If the key has a passphrase, write it in "SSH password". |
+| **The SSH agent** | Leave "Key file" empty. The SSH agent of Windows and your usual keys are used. |
+| **A password** | Choose "password" in "Log in with". |
+| **A code** | If the server also wants a one-time code, a window asks for it when you connect. |
+
+If you leave a password empty, the program asks for it when it is needed. Backup and restore go through the tunnel too.
+
+At the first connection the program shows the fingerprint of the SSH server and asks whether you trust it:
+
+![First connection](screenshots/16-ssh-host-key.png)
+
+Compare it with the fingerprint from the administrator of the server. If it differs or you are not sure, press "No". If the key of a known server changes later, the connection is refused.
+
+The program uses the OpenSSH Client, a part of Windows 10 and 11. If it is missing, install it in Windows Settings > Optional features. An older version (before 8.4) cannot ask for a password or show the fingerprint question inside the program: connect once in a terminal first and use the SSH agent or a key without a passphrase.
+
+**What is saved:** the settings are stored on this computer. When "Save the password" is ticked, the database password and the SSH password are stored too, encrypted by Windows (DPAPI) for your Windows user. The key file is not copied, only its path is stored. One-time codes are never saved. Accepted SSH servers are kept in the program's own list, `%APPDATA%\QuickPG\known_hosts`; the files in your `.ssh` folder are only read.
+
+## Read replicas
+
+![Replica](screenshots/14-replica.png)
+
+A replica is a copy of the primary server that can only be read. The program recognises it: "(replica)" stands after its name in the list, the status bar shows "Replica (read only)", and editing in the table is off.
+
+One connection can hold several servers. Write them with commas, for example `db1.example.com, db2.example.com`, with one port for all or one port for each. "Server type" says which of them to take:
+
+| Server type | Which server is taken |
+|---|---|
+| **any server** | The first one that answers |
+| **primary server** | The one that accepts changes |
+| **replica (standby)** | Only a replica |
+| **replica if there is one, else primary** | A replica, or the primary when no replica answers |
+
+The status bar shows the server in use. To see how far the replicas are behind, right-click a server and choose "Replication state". Some columns are filled only for a user with the right to see them (a superuser or a member of `pg_monitor`).
+
+![Replication state](screenshots/15-replication-state.png)
+
+What it does not do:
+
+- Queries are **not divided** between the primary and the replicas. All queries of a tab go to the server it is connected to. To work on both, make two connections.
+- When the servers change their roles or one of them goes down, the first query may show an error. Run it again: the program then connects again and chooses a server by "Server type".
 
 ## Change data
 
 ![Editing](screenshots/04-edit-data.png)
 
-Double-click a cell to change it. The buttons above the result add a row, delete the selected rows, write the changes and undo them. Nothing reaches the database until you press "Write…", and before that the program shows the SQL it will run. **Export** saves the result as a CSV or Excel file.
+Double-click a cell to change it. The buttons above the result add a row, delete the selected rows, write the changes and undo them. Nothing reaches the database until you press "Write…", and before that the program shows the SQL it will run. Changes are written only to the server the rows came from: if the connection has been changed meanwhile, run the query again. **Export** saves the result as a CSV or Excel file.
 
 ## Why is my query slow?
 
