@@ -37,7 +37,7 @@ The program starts in **English**. Press **Language** at the top right, choose E
 | **New query** (Ctrl+T) | Opens an empty SQL tab |
 | **Open / Save** (Ctrl+O / Ctrl+S) | Opens or saves an SQL file |
 | **History** (Ctrl+H) | The queries you ran before |
-| **Activity** | The queries running on the server now, and who waits for whom |
+| **Activity** | The queries running on the server now, and [who holds up whom](#who-holds-up-whom) |
 | **Search** (Ctrl+Shift+F) | Finds tables, columns, functions and other objects |
 | **AI** (Ctrl+I) | The AI helper |
 | **Run** (F5) | Runs the query |
@@ -106,13 +106,46 @@ What it does not do:
 
 ![Editing](screenshots/04-edit-data.png)
 
-Double-click a cell to change it. The buttons above the result add a row, delete the selected rows, write the changes and undo them. Nothing reaches the database until you press "Write…", and before that the program shows the SQL it will run. Changes are written only to the server the rows came from: if the connection has been changed meanwhile, run the query again. **Export** saves the result as a CSV or Excel file.
+Double-click a cell to change it. The buttons above the result add a row and delete the selected rows. As soon as something is changed, a yellow band under the table says how many rows are not written yet, with the buttons "Undo" and "Write…". Nothing reaches the database until you press "Write…", and before that the program shows the SQL it will run. Changes are written only to the server the rows came from: if the connection has been changed meanwhile, run the query again. **Export** saves the result as a CSV or Excel file.
+
+If a result cannot be edited, **Read only** stands at the right instead of these buttons. Click it (or press F2) to read why, for example because the query joins several tables or the server is a replica.
+
+![Bands under the result](screenshots/17-result-bands.png)
+
+The filter looks only at the rows that are already loaded. If the server has more, an orange band says so, and "Load all" brings the rest.
 
 ## Why is my query slow?
 
 ![Plan](screenshots/05-plan.png)
 
 "Plan" splits the query into steps. The steps that take the most time are coloured yellow, orange or red. Note: a `SELECT` is really run to measure it.
+
+### Or does it wait for somebody else?
+
+![A query that waits for a lock](screenshots/18-waiting-query.png)
+
+Often a query is slow because another session holds a lock. When your query has been waiting for a lock for about two seconds, a strip appears above the result:
+
+- **who** is in front of it, and who is at the root of the chain,
+- **how the time was spent**: waiting for a lock, waiting for the disk, working. When the query ends, the strip says how long it would have taken without the lock. These times are approximate, the program checks once a second. If a part of the time could not be measured, the strip says so and gives no percentages.
+- **Blocking tree** shows the whole chain, **Ask AI…** prepares the question for the AI helper.
+
+The strip needs a second connection. It appears if the database is open in the tree or the password is saved. Behind a connection pooler such as PgBouncer it may not appear.
+
+## Who holds up whom
+
+![Blocking tree](screenshots/19-blocking-tree.png)
+
+Press "Activity". "Active queries" lists what runs on the server now, "Blocking tree" shows who waits for whom. In this picture somebody changed a price and has not finished with `COMMIT` (the **root**). An `ALTER TABLE` waits behind it, and everybody who only wants to read the table waits behind that.
+
+- Each row shows how many sessions it **holds up**, the lock it wants, the table and the waiting time. **Your tab** is marked.
+- Select a row to see its details and **what can be done**, from the least loss to the most: write to the owner (the message is ready to copy), stop a query, end a connection. "6 → 5 waiting" is the number of waiting sessions before and after. "≈" and "at least" mean an estimate.
+- Before anything is stopped, the program asks, and "No" is the chosen answer. Ending a connection undoes its changes that have no `COMMIT` yet.
+- Only the work you saw is stopped, here and in "Active queries". If the session has ended or does something else by now, nothing is done and the program tells you. If a session cannot be recognised for certain, its button is grey and the reason is shown.
+- On a replica, a long report can hold up the changes that arrive from the primary. The report is then shown as the root.
+- The list is refreshed every 2 seconds. Choose another interval or press "Pause" to read in peace.
+
+To see the SQL of other users you need to be a superuser or a member of `pg_monitor`. Without that right some counts are approximate, because the processes of one parallel query cannot be told from separate sessions. To stop their sessions you need the right for it (`pg_signal_backend`).
 
 ## When there is an error
 
@@ -130,6 +163,12 @@ Write your question in plain words, the program adds the names of the tables and
 - **With the Claude API:** send it directly with your own key (its use is paid).
 
 Only the text you see in the window is sent. SQL written by the AI never runs by itself, you read it first.
+
+If your query waited for a lock, "Make the query faster" also tells the AI how long it waited and shows the chain, so that it does not suggest an index where a lock is the reason:
+
+![AI helper with the waits](screenshots/20-ai-waits.png)
+
+User names, addresses and the keys of advisory locks are not in the chain. The SQL of other sessions is added only if you tick it; it is off every time. Its values and the names of roles are left out, but the keys of advisory locks are then added. Your own query is sent as it is, so look at the text before you send it.
 
 ## Search and history
 
