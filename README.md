@@ -40,18 +40,46 @@ The program starts in **English**. Press **Language** at the top right, choose E
 | **Activity** | The queries running on the server now, and [who holds up whom](#who-holds-up-whom) |
 | **Search** (Ctrl+Shift+F) | Finds tables, columns, functions and other objects |
 | **AI** (Ctrl+I) | The AI helper |
-| **Run** (F5) | Runs the query |
-| **Plan** (F7) | Shows which step of the query takes the time |
+| **Run** (F5) | Runs everything in the tab, or only the selected text. To run one statement, see [Write and run SQL](#write-and-run-sql) |
+| **Plan** (F7) | Shows which step of the statement at the cursor takes the time |
 | **Stop** (Shift+F5) | Stops the running query |
 | **Load all** | Loads the remaining rows of a large result |
 | **Theme** | Colours and the font size of the editor |
 | **Language** | English, Azerbaijani or Russian |
 
+## Write and run SQL
+
+![Editor](screenshots/22-editor.png)
+
+A tab can hold several statements, separated by semicolons. The one at the cursor is marked with a colour and a bar at the left.
+
+| Key | What runs |
+|---|---|
+| **Ctrl+Enter** | Only the marked statement. A click on ▷ does the same |
+| **F5** or the "Run" button | Everything in the tab |
+| Either of them, with text selected | Only the selected text |
+
+> **Changed in version 0.7.0:** before, Ctrl+Enter did the same as F5 and ran everything. Now it runs only the statement at the cursor. To run the whole tab, press F5.
+
+Comments directly above a statement belong to it. On an empty line between two statements nothing is marked, and Ctrl+Enter runs nothing. In a very large text (over 2,000,000 characters) no statement is marked and Ctrl+Enter is refused with a message: select what you want to run, or press F5.
+
+If a file has mixed or unusual line ends, the program asks before it saves, because all of them become the same.
+
+If a statement has an error, its line gets a red × and the wrong place a wavy line. The band in "Messages" names the line and the statement, and "Go to the error" takes you there.
+
 ## Connect to a server
 
 ![New connection](screenshots/03-new-connection.png)
 
-Enter the address of the server, the database, the user and the password. A saved password stays on this computer only, encrypted. For a server with real work on it, tick "Production server". "Read only" makes the server refuse changes from this connection. It protects from mistakes, but a `SET` command can switch it off, so it does not replace the rights of the database user.
+Enter the address of the server, the database, the user and the password. A saved password stays on this computer only, encrypted. For a server with real work on it, tick "Production server". "Label" and "Color" are explained [below](#always-see-which-server-you-are-on). "Read only" makes the server refuse changes from this connection. It protects from mistakes, but a `SET` command can switch it off, so it does not replace the rights of the database user.
+
+### Always see which server you are on
+
+![Labels](screenshots/21-labels.png)
+
+Give each connection a short label (up to 10 characters) and a colour: green, amber or violet. The label stands in the list of servers, on every tab, in the status bar and in the title of the window, and a line of the same colour runs above the editor. Red is kept for production servers: their label is always red with a warning sign, and says "PROD" if you write nothing else.
+
+The program does not guess a label from the name of the server. To add one to a saved connection, right-click it and choose "Edit the connection…".
 
 ## Connect through SSH
 
@@ -151,7 +179,7 @@ To see the SQL of other users you need to be a superuser or a member of `pg_moni
 
 ![Error](screenshots/06-error.png)
 
-The error is shown in the "Messages" tab. "Ask AI…" prepares the query and the error for the AI helper.
+The error is shown in the "Messages" tab, with the number of its line. "Go to the error" or a double-click on the message takes you to the place in the editor. The marks disappear when you change the text. "Ask AI…" prepares the query and the error for the AI helper.
 
 ## AI helper
 
@@ -184,9 +212,11 @@ The queries you ran stay here, "Open in a new tab" brings one back.
 
 ![Production server](screenshots/10-production-server.png)
 
-A connection marked as production is shown in red, and the program asks before every statement that changes the database. An `UPDATE` or `DELETE` without `WHERE` gives a warning on every server:
+A connection marked as production has a red label in the list, on its tabs and in the status bar, a thick red line above the editor and a light red editor. The program asks before every statement that changes the database. An `UPDATE` or `DELETE` without `WHERE` gives a warning on every server:
 
 ![Safety question](screenshots/11-safety-question.png)
+
+`EXPLAIN ANALYZE` of a change asks too, because it really makes the change. What the program cannot see are changes made inside a function: `SELECT my_function()` runs without a question.
 
 ## Themes
 
