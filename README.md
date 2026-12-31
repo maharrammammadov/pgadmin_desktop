@@ -37,7 +37,7 @@ The program starts in **English**. Press **Language** at the top right, choose E
 | **New query** (Ctrl+T) | Opens an empty SQL tab |
 | **Open / Save** (Ctrl+O / Ctrl+S) | Opens or saves an SQL file |
 | **History** (Ctrl+H) | The queries you ran before |
-| **Activity** | The queries running on the server now, and [who holds up whom](#who-holds-up-whom) |
+| **Activity** | [The live state of the server](#watch-the-server-live), the queries running now, and [who holds up whom](#who-holds-up-whom) |
 | **Search** (Ctrl+Shift+F) | Finds tables, columns, functions and other objects |
 | **AI** (Ctrl+I) | The AI helper |
 | **Run** (F5) | Runs everything in the tab, or only the selected text. To run one statement, see [Write and run SQL](#write-and-run-sql) |
@@ -46,6 +46,73 @@ The program starts in **English**. Press **Language** at the top right, choose E
 | **Load all** | Loads the remaining rows of a large result |
 | **Theme** | Colours and the font size of the editor |
 | **Language** | English, Azerbaijani or Russian |
+
+## Watch the server live
+
+![Live view of a calm server](screenshots/23-live-overview.png)
+
+Press "Activity". The first tab, "General", shows how the server is doing. The curves glide along while the server works. Point at a curve to read the exact values of that moment.
+
+| Part | What it tells |
+|---|---|
+| **The list at the top** | What needs your attention, the worst first. If all is well, it is one line that says "Good" |
+| **What active sessions wait for** | How many sessions are busy, and with what: working, waiting for the disk, waiting for a lock (orange stripes), other |
+| **Transactions per second** | How much work the server gets done |
+| **Connections** | How many places are taken, and how many there are for ordinary users |
+| **Delay of the replica** | How far a replica is behind. With several replicas, the worst one |
+| **Waiting sessions** | Who waits for a lock, for how long, and with which query |
+
+When something goes wrong, you see it here first. In this picture somebody changed a price without `COMMIT`, and the queue behind it grows:
+
+![Live view during a lock](screenshots/24-live-incident.png)
+
+"Open the blocking tree" shows the whole queue. "Kill the root…" ends the session that began it, after a [question](#stop-a-session). If there are several queues, the line names the root that holds up the most sessions, and the button ends exactly that one.
+
+![The same in the Night theme](screenshots/24-live-incident-night.png)
+
+**When does the list say something?**
+
+| What | Attention | Critical |
+|---|---|---|
+| Waiting for a lock | 2 seconds | 5 sessions at once, or one for 60 seconds |
+| Connections in use | 80% | 95% |
+| Replica behind | 10 seconds, or 1 GB | 60 seconds |
+| Replica gone, or a replica that gets nothing | 15 seconds, 60 seconds | |
+| A transaction that is open and does nothing | 5 minutes | |
+| Cache hit, over 5 minutes | below 90%, with more than 16 MB per second from the disk | |
+| Dead rows in a table | 10,000 and twice the number where autovacuum should have started, or 10 million that are a tenth of the table | |
+| Age of transaction numbers | 1.5 times the limit of the server (`autovacuum_freeze_max_age`) | 1.2 billion |
+
+**Good to know:**
+
+- The curves are about 2 seconds behind, so that they can move evenly. With a longer refresh interval they are further behind. The list at the top is not delayed.
+- A short peak looks a little lower on the curve than it was. The values you see when you point at it are exact.
+- The history begins when you open the window and holds 30 minutes at most. The program does not record anything while the window is closed.
+- The server is asked once a second, with one light query. While the window is minimised or closed, on "Pause" and while another tab is open, this view asks nothing, and the curve has a gap there.
+- If the server does not answer, the window says so after about 5 seconds and shows the time of the last data. It tries again by itself. Only if the login or the SSH connection was refused do you have to press "Refresh".
+- The picture stands still and changes once a second if animations are switched off in Windows, over Remote Desktop, or without a graphics card.
+- For the sessions of other users you need to be a superuser or a member of `pg_monitor`. Dead rows are only known for the connected database.
+
+## Find a query and stop it
+
+![Search in the active queries](screenshots/25-live-search.png)
+
+"Active queries" and "Blocking tree" have a search box (Ctrl+F). The list follows while you type, and new queries that match appear by themselves. You can write several words, parts of words too: SQL, PID, user, program, table and so on. All of them must match. In the tree the sessions between a match and its root stay visible, in gray.
+
+The server gives only the beginning of a long query (1024 bytes, unless `track_activity_query_size` was changed). The rest cannot be searched.
+
+### Stop a session
+
+![Menu of a session](screenshots/26-session-menu.png)
+
+Right-click a session to copy its SQL or PID, to see it in the blocking tree, to stop its query or to kill the session. Before anything is stopped, the program asks, and "No" is the chosen answer:
+
+![Question before a session is killed](screenshots/27-kill-question.png)
+
+- **Stop the query…** ends only the query that is running. The connection stays.
+- **Kill the session…** ends the connection. Changes that have no `COMMIT` yet are rolled back.
+
+You can stop the sessions of your own database user. For others you need the right `pg_signal_backend`, and the sessions of a superuser can only be stopped by a superuser.
 
 ## Write and run SQL
 
@@ -66,6 +133,19 @@ Comments directly above a statement belong to it. On an empty line between two s
 If a file has mixed or unusual line ends, the program asks before it saves, because all of them become the same.
 
 If a statement has an error, its line gets a red × and the wrong place a wavy line. The band in "Messages" names the line and the statement, and "Go to the error" takes you there.
+
+### After "Stop"
+
+"Stop" can come too late, or in the middle of a change. The program says what became of the change:
+
+| What you read | What it means |
+|---|---|
+| **undone** | The server took the change back |
+| **stays in the database** | The server had already finished: the change is kept, only the rows were not all read |
+| **in the open transaction** | You decide with `COMMIT` or `ROLLBACK` |
+| **not known** | The connection was lost while the query ran. Check before you run it again |
+
+If the request to stop does not get through, the next query waits for it, 3 seconds at most. Then a new connection is made; session settings and temporary tables are lost, and the program says so. While a transaction is open the connection is kept, so that nothing is lost: the query goes on waiting until you press "Stop".
 
 ## Connect to a server
 
@@ -164,14 +244,13 @@ The strip needs a second connection. It appears if the database is open in the t
 
 ![Blocking tree](screenshots/19-blocking-tree.png)
 
-Press "Activity". "Active queries" lists what runs on the server now, "Blocking tree" shows who waits for whom. In this picture somebody changed a price and has not finished with `COMMIT` (the **root**). An `ALTER TABLE` waits behind it, and everybody who only wants to read the table waits behind that.
+Press "Activity" and choose the tab "Blocking tree". It shows who waits for whom. In this picture somebody changed a price and has not finished with `COMMIT` (the **root**). An `ALTER TABLE` waits behind it, and everybody who only wants to read the table waits behind that.
 
 - Each row shows how many sessions it **holds up**, the lock it wants, the table and the waiting time. **Your tab** is marked.
-- Select a row to see its details and **what can be done**, from the least loss to the most: write to the owner (the message is ready to copy), stop a query, end a connection. "6 → 5 waiting" is the number of waiting sessions before and after. "≈" and "at least" mean an estimate.
-- Before anything is stopped, the program asks, and "No" is the chosen answer. Ending a connection undoes its changes that have no `COMMIT` yet.
+- Select a row to see its details and **what can be done**, from the least loss to the most: write to the owner (the message is ready to copy), stop a query, kill a session. "6 → 5 waiting" is the number of waiting sessions before and after. "≈" and "at least" mean an estimate.
 - Only the work you saw is stopped, here and in "Active queries". If the session has ended or does something else by now, nothing is done and the program tells you. If a session cannot be recognised for certain, its button is grey and the reason is shown.
 - On a replica, a long report can hold up the changes that arrive from the primary. The report is then shown as the root.
-- The list is refreshed every 2 seconds. Choose another interval or press "Pause" to read in peace.
+- This tab and "Active queries" are refreshed every 2 seconds. Choose another interval or press "Pause" to read in peace.
 
 To see the SQL of other users you need to be a superuser or a member of `pg_monitor`. Without that right some counts are approximate, because the processes of one parallel query cannot be told from separate sessions. To stop their sessions you need the right for it (`pg_signal_backend`).
 
@@ -232,7 +311,7 @@ A connection marked as production has a red label in the list, on its tabs and i
 
 ## CSV import, backup and restore
 
-Right-click a table to import a CSV file. Right-click a database to make a backup or to restore one.
+Right-click a table to import a CSV file. Everything is written or nothing. If the connection is lost at the very end, the import ends with an error and says that you should look at the table before you try again. Right-click a database to make a backup or to restore one.
 
 ---
 
