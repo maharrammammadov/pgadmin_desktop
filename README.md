@@ -37,7 +37,7 @@ The program starts in **English**. Press **Language** at the top right, choose E
 | **New query** (Ctrl+T) | Opens an empty SQL tab |
 | **Open / Save** (Ctrl+O / Ctrl+S) | Opens or saves an SQL file |
 | **History** (Ctrl+H) | The queries you ran before |
-| **Activity** | [The live state of the server](#watch-the-server-live), the queries running now, and [who holds up whom](#who-holds-up-whom) |
+| **Activity** | [The live state of the server](#watch-the-server-live), the queries running now, [who holds up whom](#who-holds-up-whom), and "Speed…" for [slow queries, indexes and tables](#what-makes-the-database-slow) |
 | **Search** (Ctrl+Shift+F) | Finds tables, columns, functions and other objects |
 | **AI** (Ctrl+I) | The AI helper |
 | **Run** (F5) | Runs everything in the tab, or only the selected text. To run one statement, see [Write and run SQL](#write-and-run-sql) |
@@ -297,6 +297,56 @@ Often a query is slow because another session holds a lock. When your query has 
 - **Blocking tree** shows the whole chain, **Ask AI…** prepares the question for the AI helper.
 
 The strip needs a second connection. It appears if the database is open in the tree or the password is saved. Behind a connection pooler such as PgBouncer it may not appear.
+
+## What makes the database slow?
+
+The window "Speed" looks at one whole database. To open it, right-click a database and choose "Speed: slow queries, indexes, sizes…", press "Speed…" in the window "Activity", or find it with Ctrl+K.
+
+It has three tabs. In each of them you can search (Ctrl+F), sort by a column and right-click a row. Under the list the selected row is explained in plain words. The lists are read when you open a tab; "Refresh" reads them again.
+
+### Slow queries
+
+![Slow queries](screenshots/32-slow-queries.png)
+
+The queries that take the most time of the server come first. A fast query that runs very often can cost more than a slow one, so look at the share, not only at the mean time.
+
+- "Since this window was opened" shows only what ran in the meantime. Open the window, do the slow work in your application, press "Refresh".
+- "Show its plan" does not run the query. If values are missing in it (`$1`), this needs PostgreSQL 16 or newer.
+- "Ask AI…" puts the query into the [AI helper](#ai-helper). You see the text before it is sent.
+
+**What it needs:** the extension `pg_stat_statements` on the server. If it is missing, the window shows the steps to switch it on. An administrator has to do them, and the server must be restarted. The program installs nothing by itself. The other two tabs work without it. To see the SQL of other users you need the right `pg_read_all_stats`.
+
+### Indexes
+
+![Indexes that may not be needed](screenshots/33-indexes.png)
+
+Every index makes writing slower and takes space. This list shows the ones that may not be needed:
+
+| Reason | What it means |
+|---|---|
+| **Not used** | Nothing was searched with it since the statistics began |
+| **Duplicate** | Another index is exactly the same |
+| **Very probably superfluous** | Another index begins with the same columns and can do its work |
+| **Maybe needed** | Not used, but it is the only one for a foreign key. Better keep it |
+| **Invalid** | Its creation was not finished, queries do not use it |
+
+The program never drops an index. "Write DROP INDEX into the editor" only writes the command, with the command to create the index again in a comment. Running it is up to you. The command belongs to the server the list came from: if the connection leads to another server later, it does not run there. This protection is lost if you save the command to a file and open it again.
+
+Read the notes above the list first. If the statistics are only a few days old, "Not used" means nothing yet. Newer servers often cannot tell how old the statistics are; then the warning stays too. The use on a replica, or by a report that runs once a year, is not visible here either.
+
+### Tables and VACUUM
+
+![Sizes of the tables](screenshots/34-table-sizes.png)
+
+Here you see which tables take the space, how many dead rows they have, and when VACUUM and ANALYZE ran last.
+
+- **VACUUM…** frees the space of deleted and changed rows for new ones. The file itself usually does not get smaller.
+- **ANALYZE…** renews the statistics that the server needs for good plans.
+- **VACUUM ANALYZE…** does both.
+
+The program asks first and shows the command. While it runs, the table can be read and written, you see how far it is, and you can stop it. Nothing runs by itself. There is no `VACUUM FULL`, because it locks the table.
+
+The buttons are gray on a replica, on a "Read only" connection, while a transaction is open in one of your tabs, and for tables of another owner. The reason stands beside them.
 
 ## Who holds up whom
 
